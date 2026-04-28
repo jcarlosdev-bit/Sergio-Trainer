@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SERGIO DIAZ — Entrenador Personal</title>
+
+  <!-- Tailwind CDN -->
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Bebas Neue (display) + DM Sans (body) -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lime:   '#C8FF00',
+            onyx:   '#0A0A0A',
+            carbon: '#141414',
+            smoke:  '#1E1E1E',
+            ash:    '#6B6B6B',
+          },
+          fontFamily: {
+            display: ['"Bebas Neue"', 'cursive'],
+            body:    ['"DM Sans"', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    /* ─── Base ─── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-family: 'DM Sans', sans-serif; }
+    body { background: #0A0A0A; color: #fff; overflow-x: hidden; }
+
+    /* ─── Noise grain overlay ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-repeat: repeat; background-size: 200px 200px;
+      opacity: .5;
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0A0A0A; }
+    ::-webkit-scrollbar-thumb { background: #C8FF00; border-radius: 2px; }
+
+    /* ─── Nav ─── */
+    #navbar {
+      transition: background .35s, box-shadow .35s;
+    }
+    #navbar.scrolled {
+      background: rgba(10,10,10,.92);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 1px 0 rgba(200,255,0,.15);
+    }
+
+    /* ─── Hero ─── */
+    .hero-bg {
+      background:
+        radial-gradient(ellipse 60% 80% at 70% 50%, rgba(200,255,0,.07) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 10% 80%, rgba(200,255,0,.04) 0%, transparent 60%),
+        #0A0A0A;
+    }
+
+    /* diagonal stripe */
+    .hero-stripe {
+      position: absolute; right: -5vw; top: 0; bottom: 0;
+      width: 55vw;
+      background: #141414;
+      clip-path: polygon(12% 0, 100% 0, 100% 100%, 0% 100%);
+      z-index: 0;
+    }
+
+    /* ─── Giant bg text ─── */
+    .bg-word {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(120px, 22vw, 280px);
+      line-height: .88;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(200,255,0,.06);
+      user-select: none; pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* ─── Service cards ─── */
+    .service-card {
+      border: 1px solid rgba(255,255,255,.06);
+      transition: border-color .3s, transform .3s, box-shadow .3s;
+      position: relative; overflow: hidden;
+    }
+    .service-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(200,255,0,.07) 0%, transparent 60%);
+      opacity: 0; transition: opacity .3s;
+    }
+    .service-card:hover { border-color: rgba(200,255,0,.4); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(200,255,0,.08); }
+    .service-card:hover::before { opacity: 1; }
+
+    /* ─── Pricing ─── */
+    .pricing-card {
+      border: 1px solid rgba(255,255,255,.08);
+      transition: transform .35s, box-shadow .35s;
+    }
+    .pricing-card:hover { transform: translateY(-8px); }
+    .pricing-featured {
+      border: 2px solid #C8FF00;
+      box-shadow: 0 0 60px rgba(200,255,0,.15), inset 0 0 60px rgba(200,255,0,.03);
+    }
+    .pricing-featured:hover { box-shadow: 0 0 80px rgba(200,255,0,.25); }
+
+    /* ─── Check icon ─── */
+    .check::before {
+      content: '✓';
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: rgba(200,255,0,.15); color: #C8FF00;
+      font-size: 10px; font-weight: 700; margin-right: 10px; flex-shrink: 0;
+    }
+
+    /* ─── Form ─── */
+    .form-input {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.1);
+      color: #fff; width: 100%; padding: 14px 18px; border-radius: 4px;
+      font-family: 'DM Sans', sans-serif; font-size: 15px;
+      transition: border-color .25s, box-shadow .25s;
+      outline: none;
+    }
+    .form-input::placeholder { color: #6B6B6B; }
+    .form-input:focus {
+      border-color: rgba(200,255,0,.5);
+      box-shadow: 0 0 0 3px rgba(200,255,0,.08);
+    }
+    .form-input.error { border-color: #ff4d4d; box-shadow: 0 0 0 3px rgba(255,77,77,.08); }
+    .form-input.success { border-color: rgba(200,255,0,.5); }
+    .error-msg { color: #ff6b6b; font-size: 12px; margin-top: 5px; display: none; }
+    .error-msg.show { display: block; }
+
+    /* ─── CTA Button ─── */
+    .btn-lime {
+      background: #C8FF00; color: #000; font-weight: 700; letter-spacing: .04em;
+      padding: 16px 36px; border-radius: 3px; display: inline-block;
+      transition: background .2s, transform .2s, box-shadow .2s;
+      cursor: pointer; border: none; font-family: 'DM Sans', sans-serif;
+      font-size: 15px; text-transform: uppercase;
+    }
+    .btn-lime:hover { background: #d9ff33; transform: translateY(-2px); box-shadow: 0 12px 40px rgba(200,255,0,.3); }
+    .btn-lime:active { transform: translateY(0); }
+
+    .btn-outline {
+      background: transparent; color: #C8FF00; font-weight: 700;
+      border: 1.5px solid #C8FF00; padding: 14px 32px; border-radius: 3px;
+      display: inline-block; transition: all .2s; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: 15px; text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .btn-outline:hover { background: rgba(200,255,0,.1); }
+
+    /* ─── Reveal animation ─── */
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+
+    /* ─── Divider ─── */
+    .divider-line { width: 48px; height: 3px; background: #C8FF00; border-radius: 2px; }
+
+    /* ─── Stats counter ─── */
+    .stat-num { font-family: 'Bebas Neue', cursive; font-size: clamp(52px, 7vw, 88px); color: #C8FF00; line-height: 1; }
+
+    /* ─── Mobile menu ─── */
+    #mobile-menu { transition: max-height .35s ease, opacity .35s ease; }
+
+    /* ─── Success banner ─── */
+    #form-success {
+      display: none; background: rgba(200,255,0,.1); border: 1px solid rgba(200,255,0,.3);
+      color: #C8FF00; padding: 18px 24px; border-radius: 4px; margin-top: 16px;
+      text-align: center; font-weight: 500;
+    }
+  </style>
+
+</head>
+
+<body class="font-body">
+
+  <!-- ═══════════════ NAVBAR ═══════════════ -->
+
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 px-6 lg:px-16 py-5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#hero" class="font-display text-2xl tracking-widest text-white">
+        SERGIO<span class="text-lime">.</span>DIAZ
+      </a>
+
+```
+  <!-- Desktop links -->
+  <ul class="hidden md:flex items-center gap-10 text-sm font-medium text-white/70">
+    <li><a href="#servicios" class="hover:text-lime transition-colors">Servicios</a></li>
+    <li><a href="#stats"     class="hover:text-lime transition-colors">Resultados</a></li>
+    <li><a href="#precios"   class="hover:text-lime transition-colors">Planes</a></li>
+    <li><a href="#contacto"  class="hover:text-lime transition-colors">Contacto</a></li>
+  </ul>
+
+  <a href="#contacto" class="hidden md:inline-block btn-lime text-sm py-3 px-6">Empieza Hoy</a>
+
+  <!-- Hamburger -->
+  <button id="menu-toggle" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Menú">
+    <span class="ham w-6 h-0.5 bg-white block transition-all"></span>
+    <span class="ham w-6 h-0.5 bg-white block transition-all"></span>
+    <span class="ham w-6 h-0.5 bg-white block transition-all"></span>
+  </button>
+</div>
+
+<!-- Mobile menu -->
+<div id="mobile-menu" class="md:hidden max-h-0 opacity-0 overflow-hidden">
+  <ul class="flex flex-col gap-4 px-6 py-6 text-white/80 font-medium text-base border-t border-white/10 mt-4">
+    <li><a href="#servicios" class="mobile-link hover:text-lime">Servicios</a></li>
+    <li><a href="#stats"     class="mobile-link hover:text-lime">Resultados</a></li>
+    <li><a href="#precios"   class="mobile-link hover:text-lime">Planes</a></li>
+    <li><a href="#contacto"  class="mobile-link hover:text-lime">Contacto</a></li>
+    <li><a href="#contacto"  class="mobile-link btn-lime inline-block text-center mt-2">Empieza Hoy</a></li>
+  </ul>
+</div>
+```
+
+  </nav>
+
+  <!-- ═══════════════ HERO ═══════════════ -->
+
+  <section id="hero" class="hero-bg relative min-h-screen flex items-center overflow-hidden pt-24">
+    <div class="hero-stripe"></div>
+
+```
+<!-- bg word decoration -->
+<div class="absolute bottom-0 left-0 bg-word select-none pointer-events-none opacity-100" aria-hidden="true">LIFT</div>
+
+<div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-16 w-full grid lg:grid-cols-2 gap-12 items-center py-20">
+
+  <!-- Left copy -->
+  <div>
+    <div class="inline-flex items-center gap-2 bg-lime/10 border border-lime/20 text-lime text-xs font-semibold tracking-widest uppercase px-4 py-2 rounded-full mb-8">
+      <span class="w-1.5 h-1.5 rounded-full bg-lime animate-pulse inline-block"></span>
+      Entrenador Personal Certificado
+    </div>
+
+    <h1 class="font-display text-white leading-none mb-6" style="font-size:clamp(64px,10vw,130px);">
+      TRANSFORMA<br>TU<span class="text-lime"> CUERPO.</span><br>TRANSFORMA<br>TU VIDA.
+    </h1>
+
+    <p class="text-white/60 text-lg leading-relaxed mb-10 max-w-md">
+      Entrena con método, disciplina y un plan 100% personalizado. Más de 8 años llevando personas corrientes a resultados extraordinarios.
+    </p>
+
+    <div class="flex flex-wrap gap-4">
+      <a href="#contacto" class="btn-lime">Consulta Gratuita →</a>
+      <a href="#servicios" class="btn-outline">Ver Servicios</a>
+    </div>
+
+    <!-- Mini trust badges -->
+    <div class="flex items-center gap-6 mt-12 pt-8 border-t border-white/10">
+      <div class="text-center">
+        <div class="font-display text-2xl text-lime">500+</div>
+        <div class="text-xs text-white/50 mt-0.5">Clientes</div>
+      </div>
+      <div class="w-px h-10 bg-white/10"></div>
+      <div class="text-center">
+        <div class="font-display text-2xl text-lime">8</div>
+        <div class="text-xs text-white/50 mt-0.5">Años exp.</div>
+      </div>
+      <div class="w-px h-10 bg-white/10"></div>
+      <div class="text-center">
+        <div class="font-display text-2xl text-lime">4.9★</div>
+        <div class="text-xs text-white/50 mt-0.5">Valoración</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right — photo placeholder -->
+  <div class="hidden lg:flex justify-end">
+    <div class="relative">
+      <!-- Decorative ring -->
+      <div class="absolute -inset-4 rounded-full border border-lime/10"></div>
+      <div class="absolute -inset-8 rounded-full border border-lime/05"></div>
+
+      <!-- Athlete silhouette SVG placeholder -->
+      <div class="relative w-96 h-[560px] rounded-2xl overflow-hidden bg-smoke border border-white/08 flex items-end justify-center"
+           style="box-shadow: 0 40px 120px rgba(0,0,0,.8), 0 0 80px rgba(200,255,0,.1);">
+        <svg viewBox="0 0 320 560" class="w-full h-full absolute inset-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="60%" r="50%">
+              <stop offset="0%" stop-color="#C8FF00" stop-opacity="0.08"/>
+              <stop offset="100%" stop-color="#0A0A0A" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="320" height="560" fill="#141414"/>
+          <rect width="320" height="560" fill="url(#glow)"/>
+          <!-- Stylized figure -->
+          <ellipse cx="160" cy="90" rx="38" ry="38" fill="#2a2a2a"/>
+          <path d="M90 200 Q100 150 160 140 Q220 150 230 200 L240 360 Q200 370 160 368 Q120 370 80 360 Z" fill="#222"/>
+          <path d="M90 200 L50 310 Q42 340 60 350 L90 340 L110 240" fill="#222"/>
+          <path d="M230 200 L270 310 Q278 340 260 350 L230 340 L210 240" fill="#222"/>
+          <path d="M110 360 L100 490 Q100 510 120 510 L140 510 L155 400" fill="#222"/>
+          <path d="M210 360 L220 490 Q220 510 200 510 L180 510 L165 400" fill="#222"/>
+          <!-- Lime accent line -->
+          <line x1="0" y1="556" x2="320" y2="556" stroke="#C8FF00" stroke-width="3" opacity="0.6"/>
+        </svg>
+
+        <!-- Label overlay -->
+        <div class="absolute top-6 right-6 bg-lime text-black text-xs font-bold px-3 py-1.5 rounded">
+          PRO TRAINER
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scroll indicator -->
+<div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40">
+  <span class="text-xs tracking-widest uppercase text-white/60">Scroll</span>
+  <div class="w-px h-12 bg-gradient-to-b from-white/40 to-transparent animate-pulse"></div>
+</div>
+```
+
+  </section>
+
+  <!-- ═══════════════ STATS ═══════════════ -->
+
+  <section id="stats" class="bg-carbon py-20 border-y border-white/05">
+    <div class="max-w-7xl mx-auto px-6 lg:px-16">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0 lg:divide-x divide-white/08">
+        <div class="reveal text-center lg:px-8">
+          <div class="stat-num" data-target="500">0</div>
+          <div class="text-white/40 text-sm mt-1 tracking-wide">Clientes entrenados</div>
+        </div>
+        <div class="reveal text-center lg:px-8" style="transition-delay:.1s">
+          <div class="stat-num" data-target="8">0</div>
+          <div class="text-white/40 text-sm mt-1 tracking-wide">Años de experiencia</div>
+        </div>
+        <div class="reveal text-center lg:px-8" style="transition-delay:.2s">
+          <div class="stat-num" data-target="97">0</div>
+          <div class="text-white/40 text-sm mt-1 tracking-wide">% de satisfacción</div>
+        </div>
+        <div class="reveal text-center lg:px-8" style="transition-delay:.3s">
+          <div class="stat-num" data-target="12">0</div>
+          <div class="text-white/40 text-sm mt-1 tracking-wide">Certificaciones</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SERVICIOS ═══════════════ -->
+
+  <section id="servicios" class="py-28 bg-onyx relative overflow-hidden">
+    <!-- BG word -->
+    <div class="absolute top-0 right-0 bg-word opacity-100 translate-x-1/3 -translate-y-8 pointer-events-none select-none" aria-hidden="true" style="-webkit-text-stroke-color:rgba(200,255,0,.04);">TRAIN</div>
+
+```
+<div class="max-w-7xl mx-auto px-6 lg:px-16 relative z-10">
+  <!-- Section header -->
+  <div class="reveal mb-16">
+    <div class="divider-line mb-5"></div>
+    <p class="text-lime text-xs font-semibold tracking-widest uppercase mb-3">Lo que ofrezco</p>
+    <h2 class="font-display text-white leading-none" style="font-size:clamp(42px,7vw,88px);">
+      SERVICIOS<br>DISEÑADOS<br><span class="text-lime">PARA TI</span>
+    </h2>
+  </div>
+
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    <!-- Card 1 -->
+    <div class="service-card reveal bg-carbon p-8 rounded-lg" style="transition-delay:.05s">
+      <div class="text-4xl mb-5">🏋️</div>
+      <h3 class="font-display text-2xl text-white mb-3">Entrenamiento Personal</h3>
+      <p class="text-white/50 text-sm leading-relaxed mb-6">Sesiones 1 a 1 completamente adaptadas a tus objetivos, nivel físico y disponibilidad de tiempo. Sin excusas, con resultados.</p>
+      <a href="#precios" class="text-lime text-sm font-semibold hover:underline">Ver planes →</a>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="service-card reveal bg-carbon p-8 rounded-lg" style="transition-delay:.1s">
+      <div class="text-4xl mb-5">🥗</div>
+      <h3 class="font-display text-2xl text-white mb-3">Nutrición Deportiva</h3>
+      <p class="text-white/50 text-sm leading-relaxed mb-6">Plan nutricional personalizado que complementa tu entrenamiento. Come bien, rinde más, recupera mejor.</p>
+      <a href="#precios" class="text-lime text-sm font-semibold hover:underline">Ver planes →</a>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="service-card reveal bg-carbon p-8 rounded-lg" style="transition-delay:.15s">
+      <div class="text-4xl mb-5">📲</div>
+      <h3 class="font-display text-2xl text-white mb-3">Coaching Online</h3>
+      <p class="text-white/50 text-sm leading-relaxed mb-6">Accede a tu programa desde cualquier lugar. Seguimiento continuo por app, con ajustes semanales y check-ins.</p>
+      <a href="#precios" class="text-lime text-sm font-semibold hover:underline">Ver planes →</a>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="service-card reveal bg-carbon p-8 rounded-lg" style="transition-delay:.2s">
+      <div class="text-4xl mb-5">👥</div>
+      <h3 class="font-display text-2xl text-white mb-3">Entrenamiento Grupal</h3>
+      <p class="text-white/50 text-sm leading-relaxed mb-6">Grupos pequeños (máx. 6 personas) para mantener la motivación alta y el seguimiento personalizado intacto.</p>
+      <a href="#precios" class="text-lime text-sm font-semibold hover:underline">Ver planes →</a>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="service-card reveal bg-carbon p-8 rounded-lg" style="transition-delay:.25s">
+      <div class="text-4xl mb-5">📊</div>
+      <h3 class="font-display text-2xl text-white mb-3">Evaluación Física</h3>
+      <p class="text-white/50 text-sm leading-relaxed mb-6">Análisis completo de composición corporal, fuerza, resistencia y movilidad para diseñar tu plan de cero.</p>
+      <a href="#contacto" class="text-lime text-sm font-semibold hover:underline">Solicitar →</a>
+    </div>
+
+    <!-- Card 6 — highlight -->
+    <div class="service-card reveal bg-lime/[0.06] border-lime/20 p-8 rounded-lg" style="transition-delay:.3s">
+      <div class="text-4xl mb-5">🔥</div>
+      <h3 class="font-display text-2xl text-lime mb-3">Plan Premium 360°</h3>
+      <p class="text-white/50 text-sm leading-relaxed mb-6">Todo incluido: entrenamiento, nutrición, coaching mental, análisis mensual y acceso prioritario 24/7.</p>
+      <a href="#precios" class="text-lime text-sm font-semibold hover:underline">Ver precio →</a>
+    </div>
+
+  </div>
+</div>
+```
+
+  </section>
+
+  <!-- ═══════════════ PRECIOS ═══════════════ -->
+
+  <section id="precios" class="py-28 bg-carbon relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 lg:px-16 relative z-10">
+      <!-- Header -->
+      <div class="reveal text-center mb-16">
+        <div class="divider-line mx-auto mb-5"></div>
+        <p class="text-lime text-xs font-semibold tracking-widest uppercase mb-3">Inversión</p>
+        <h2 class="font-display text-white" style="font-size:clamp(42px,7vw,88px);">
+          ELIGE TU <span class="text-lime">PLAN</span>
+        </h2>
+        <p class="text-white/40 mt-4 max-w-md mx-auto text-sm">Sin permanencia. Sin letras pequeñas. Solo resultados.</p>
+      </div>
+
+```
+  <div class="grid lg:grid-cols-3 gap-8 items-start">
+
+    <!-- Plan Starter -->
+    <div class="pricing-card reveal bg-smoke rounded-xl p-8 lg:mt-8" style="transition-delay:.05s">
+      <p class="text-white/40 text-xs uppercase tracking-widest mb-2">Starter</p>
+      <h3 class="font-display text-3xl text-white mb-1">BÁSICO</h3>
+      <div class="flex items-end gap-1 mt-6 mb-8">
+        <span class="font-display text-6xl text-white">49</span>
+        <span class="text-white/40 mb-3 text-lg">€/mes</span>
+      </div>
+      <ul class="space-y-3 mb-10 text-sm text-white/60">
+        <li class="check flex items-start">Plan de entrenamiento básico (4 semanas)</li>
+        <li class="check flex items-start">Acceso a biblioteca de ejercicios</li>
+        <li class="check flex items-start">1 check-in mensual por email</li>
+        <li class="check flex items-start">Comunidad privada online</li>
+      </ul>
+      <a href="#contacto" class="btn-outline w-full text-center block">Contratar</a>
+    </div>
+
+    <!-- Plan Pro — Featured -->
+    <div class="pricing-card pricing-featured reveal bg-smoke rounded-xl p-8 relative" style="transition-delay:.1s">
+      <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-lime text-black text-xs font-bold px-5 py-1.5 rounded-full uppercase tracking-wider">Más Popular</div>
+      <p class="text-lime text-xs uppercase tracking-widest mb-2">Recomendado</p>
+      <h3 class="font-display text-3xl text-white mb-1">PRO</h3>
+      <div class="flex items-end gap-1 mt-6 mb-8">
+        <span class="font-display text-6xl text-lime">99</span>
+        <span class="text-white/40 mb-3 text-lg">€/mes</span>
+      </div>
+      <ul class="space-y-3 mb-10 text-sm text-white/70">
+        <li class="check flex items-start">Todo lo del plan Básico</li>
+        <li class="check flex items-start">Plan nutricional personalizado</li>
+        <li class="check flex items-start">4 sesiones virtuales al mes</li>
+        <li class="check flex items-start">Seguimiento semanal por app</li>
+        <li class="check flex items-start">Ajustes de plan en tiempo real</li>
+      </ul>
+      <a href="#contacto" class="btn-lime w-full text-center block">Contratar</a>
+    </div>
+
+    <!-- Plan Elite -->
+    <div class="pricing-card reveal bg-smoke rounded-xl p-8 lg:mt-8" style="transition-delay:.15s">
+      <p class="text-white/40 text-xs uppercase tracking-widest mb-2">Top tier</p>
+      <h3 class="font-display text-3xl text-white mb-1">ELITE 360°</h3>
+      <div class="flex items-end gap-1 mt-6 mb-8">
+        <span class="font-display text-6xl text-white">199</span>
+        <span class="text-white/40 mb-3 text-lg">€/mes</span>
+      </div>
+      <ul class="space-y-3 mb-10 text-sm text-white/60">
+        <li class="check flex items-start">Todo lo del plan Pro</li>
+        <li class="check flex items-start">8 sesiones presenciales/mes</li>
+        <li class="check flex items-start">Coaching psicológico deportivo</li>
+        <li class="check flex items-start">Análisis de bioimpedancia mensual</li>
+        <li class="check flex items-start">Acceso prioritario 24/7 por WhatsApp</li>
+        <li class="check flex items-start">1ª evaluación física GRATIS</li>
+      </ul>
+      <a href="#contacto" class="btn-outline w-full text-center block">Contratar</a>
+    </div>
+
+  </div>
+
+  <!-- Guarantee -->
+  <div class="reveal mt-14 bg-lime/[.05] border border-lime/15 rounded-xl p-8 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
+    <div class="text-5xl flex-shrink-0">🛡️</div>
+    <div>
+      <h4 class="font-display text-xl text-lime mb-1">GARANTÍA 30 DÍAS</h4>
+      <p class="text-white/50 text-sm leading-relaxed">Si en los primeros 30 días no ves resultados ni te sientes satisfecho, te devuelvo el 100% de tu inversión. Sin preguntas.</p>
+    </div>
+  </div>
+</div>
+```
+
+  </section>
+
+  <!-- ═══════════════ TESTIMONIOS ═══════════════ -->
+
+  <section class="py-24 bg-onyx overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 lg:px-16">
+      <div class="reveal mb-12">
+        <div class="divider-line mb-5"></div>
+        <p class="text-lime text-xs font-semibold tracking-widest uppercase mb-3">Testimonios</p>
+        <h2 class="font-display text-white" style="font-size:clamp(38px,6vw,76px);">LO QUE DICEN <span class="text-lime">MIS CLIENTES</span></h2>
+      </div>
+
+```
+  <div class="grid md:grid-cols-3 gap-6">
+    <div class="reveal bg-carbon border border-white/06 rounded-xl p-7" style="transition-delay:.05s">
+      <div class="flex text-lime mb-4 text-sm">★★★★★</div>
+      <p class="text-white/60 text-sm leading-relaxed mb-6">"En 3 meses perdí 12 kg y gané más músculo del que había tenido en mi vida. Sergio no solo entrena tu cuerpo, entrena tu mentalidad."</p>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-lime/20 flex items-center justify-center font-display text-lime text-lg">M</div>
+        <div>
+          <div class="text-white text-sm font-semibold">María G.</div>
+          <div class="text-white/30 text-xs">Pérdida de peso · 3 meses</div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal bg-carbon border border-white/06 rounded-xl p-7" style="transition-delay:.1s">
+      <div class="flex text-lime mb-4 text-sm">★★★★★</div>
+      <p class="text-white/60 text-sm leading-relaxed mb-6">"El plan de nutrición cambió por completo mi relación con la comida. Lo que pensaba que era imposible, ahora es mi nueva normalidad."</p>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-lime/20 flex items-center justify-center font-display text-lime text-lg">C</div>
+        <div>
+          <div class="text-white text-sm font-semibold">Carlos R.</div>
+          <div class="text-white/30 text-xs">Ganancia muscular · 6 meses</div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal bg-carbon border border-white/06 rounded-xl p-7" style="transition-delay:.15s">
+      <div class="flex text-lime mb-4 text-sm">★★★★★</div>
+      <p class="text-white/60 text-sm leading-relaxed mb-6">"Empecé el coaching online sin creer mucho en ello. Ahora no me imagino sin él. Los check-ins semanales son clave para mantenerme en ruta."</p>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-lime/20 flex items-center justify-center font-display text-lime text-lg">L</div>
+        <div>
+          <div class="text-white text-sm font-semibold">Laura P.</div>
+          <div class="text-white/30 text-xs">Coaching online · 4 meses</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+  </section>
+
+  <!-- ═══════════════ CONTACTO ═══════════════ -->
+
+  <section id="contacto" class="py-28 bg-carbon relative overflow-hidden">
+    <!-- BG word -->
+    <div class="absolute bottom-0 left-0 bg-word opacity-100 pointer-events-none select-none translate-y-8 -translate-x-8" aria-hidden="true" style="-webkit-text-stroke-color:rgba(200,255,0,.04);">GO</div>
+
+```
+<div class="max-w-7xl mx-auto px-6 lg:px-16 relative z-10">
+  <div class="grid lg:grid-cols-2 gap-16 items-start">
+
+    <!-- Left copy -->
+    <div class="reveal-left">
+      <div class="divider-line mb-5"></div>
+      <p class="text-lime text-xs font-semibold tracking-widest uppercase mb-3">Hablemos</p>
+      <h2 class="font-display text-white mb-6" style="font-size:clamp(42px,7vw,88px);">
+        DA EL<br>PRIMER<br><span class="text-lime">PASO.</span>
+      </h2>
+      <p class="text-white/50 leading-relaxed mb-10 max-w-sm">
+        La consulta inicial es completamente gratuita. Cuéntame tus objetivos y diseñaré un plan hecho a medida para ti.
+      </p>
+      <div class="space-y-5">
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-lime/10 flex items-center justify-center text-lg flex-shrink-0">📍</div>
+          <div>
+            <div class="text-white text-sm font-medium">Ubicación</div>
+            <div class="text-white/40 text-sm">Madrid, España · Online disponible</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-lime/10 flex items-center justify-center text-lg flex-shrink-0">✉️</div>
+          <div>
+            <div class="text-white text-sm font-medium">Email</div>
+            <div class="text-white/40 text-sm">
+              
+              sergio@sergiodiaz.fit</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-lime/10 flex items-center justify-center text-lg flex-shrink-0">📱</div>
+          <div>
+            <div class="text-white text-sm font-medium">Teléfono</div>
+            <div class="text-white/40 text-sm">+34 600 000 000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="reveal">
+      <form id="contact-form" class="space-y-5" novalidate>
+
+        <div class="grid sm:grid-cols-2 gap-5">
+          <!-- Nombre -->
+          <div>
+            <label class="block text-xs text-white/50 uppercase tracking-widest mb-2" for="nombre">Nombre *</label>
+            <input id="nombre" name="nombre" type="text" placeholder="Tu nombre" class="form-input" />
+            <p class="error-msg" id="err-nombre">Por favor, introduce tu nombre.</p>
+          </div>
+          <!-- Email -->
+          <div>
+            <label class="block text-xs text-white/50 uppercase tracking-widest mb-2" for="email">Email *</label>
+            <input id="email" name="email" type="email" placeholder="tu@email.com" class="form-input" />
+            <p class="error-msg" id="err-email">Introduce un email válido.</p>
+          </div>
+        </div>
+
+        <!-- Teléfono -->
+        <div>
+          <label class="block text-xs text-white/50 uppercase tracking-widest mb-2" for="telefono">Teléfono</label>
+          <input id="telefono" name="telefono" type="tel" placeholder="+34 600 000 000" class="form-input" />
+          <p class="error-msg" id="err-telefono">Formato no válido (mín. 9 dígitos).</p>
+        </div>
+
+        <!-- Objetivo -->
+        <div>
+          <label class="block text-xs text-white/50 uppercase tracking-widest mb-2" for="objetivo">Objetivo *</label>
+          <select id="objetivo" name="objetivo" class="form-input" style="appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236B6B6B' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 14px center;background-size:20px;cursor:pointer;">
+            <option value="" disabled selected>Selecciona tu objetivo</option>
+            <option value="perdida">Pérdida de peso</option>
+            <option value="musculo">Ganancia muscular</option>
+            <option value="rendimiento">Mejora del rendimiento</option>
+            <option value="salud">Salud y bienestar</option>
+            <option value="otro">Otro</option>
+          </select>
+          <p class="error-msg" id="err-objetivo">Por favor, selecciona un objetivo.</p>
+        </div>
+
+        <!-- Mensaje -->
+        <div>
+          <label class="block text-xs text-white/50 uppercase tracking-widest mb-2" for="mensaje">Mensaje *</label>
+          <textarea id="mensaje" name="mensaje" rows="4" placeholder="Cuéntame tu situación actual, disponibilidad, dudas..." class="form-input resize-none"></textarea>
+          <p class="error-msg" id="err-mensaje">Escribe un mensaje de al menos 20 caracteres.</p>
+        </div>
+
+        <!-- Privacy -->
+        <div class="flex items-start gap-3">
+          <div class="relative mt-0.5">
+            <input id="privacidad" type="checkbox" class="peer sr-only" />
+            <div class="w-5 h-5 rounded border border-white/20 bg-transparent peer-checked:bg-lime peer-checked:border-lime transition-all cursor-pointer flex items-center justify-center" onclick="document.getElementById('privacidad').click()">
+              <svg class="hidden peer-checked:block w-3 h-3 text-black" fill="none" viewBox="0 0 12 10"><path d="M1 5l3.5 4L11 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <label for="privacidad" class="text-white/40 text-xs leading-relaxed cursor-pointer">
+            Acepto la <a href="#" class="text-lime underline hover:text-lime/80">política de privacidad</a> y doy mi consentimiento para ser contactado.
+          </label>
+        </div>
+        <p class="error-msg" id="err-privacidad">Debes aceptar la política de privacidad.</p>
+
+        <button type="submit" id="submit-btn" class="btn-lime w-full text-center py-4 text-base">
+          Enviar Consulta Gratuita →
+        </button>
+
+        <div id="form-success">
+          ✅ ¡Mensaje enviado! Me pondré en contacto contigo en menos de 24 horas.
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+```
+
+  </section>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+
+  <footer class="bg-onyx border-t border-white/06 py-12">
+    <div class="max-w-7xl mx-auto px-6 lg:px-16 flex flex-col md:flex-row items-center justify-between gap-6">
+      <a href="#hero" class="font-display text-2xl tracking-widest text-white">SERGIO<span class="text-lime">.</span>DIAZ</a>
+      <p class="text-white/25 text-sm text-center">© 2025 Sergio Díaz Personal Trainer · Todos los derechos reservados.</p>
+      <div class="flex gap-5">
+        <a href="#" aria-label="Instagram" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/40 hover:border-lime hover:text-lime transition-all text-sm">IG</a>
+        <a href="#" aria-label="YouTube"   class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/40 hover:border-lime hover:text-lime transition-all text-sm">YT</a>
+        <a href="#" aria-label="TikTok"    class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/40 hover:border-lime hover:text-lime transition-all text-sm">TK</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+
+  <script>
+    /* ── Navbar scroll ── */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    /* ── Mobile menu toggle ── */
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    let menuOpen = false;
+    menuToggle.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.style.maxHeight = menuOpen ? mobileMenu.scrollHeight + 'px' : '0';
+      mobileMenu.style.opacity  = menuOpen ? '1' : '0';
+      const bars = menuToggle.querySelectorAll('.ham');
+      if (menuOpen) {
+        bars[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+        bars[1].style.opacity = '0';
+        bars[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
+      } else {
+        bars.forEach(b => { b.style.transform = ''; b.style.opacity = ''; });
+      }
+    });
+    document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => {
+      menuOpen = false;
+      mobileMenu.style.maxHeight = '0'; mobileMenu.style.opacity = '0';
+      menuToggle.querySelectorAll('.ham').forEach(b => { b.style.transform = ''; b.style.opacity = ''; });
+    }));
+
+    /* ── Scroll reveal (IntersectionObserver) ── */
+    const revealEls = document.querySelectorAll('.reveal, .reveal-left');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }});
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => observer.observe(el));
+
+    /* ── Counter animation ── */
+    function animateCounter(el, target, duration = 1600) {
+      let start = null;
+      const step = ts => {
+        if (!start) start = ts;
+        const progress = Math.min((ts - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.floor(eased * target);
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = target;
+      };
+      requestAnimationFrame(step);
+    }
+
+    const statObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const target = +e.target.dataset.target;
+          animateCounter(e.target, target);
+          statObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.stat-num[data-target]').forEach(el => statObserver.observe(el));
+
+    /* ── Form validation ── */
+    const form = document.getElementById('contact-form');
+
+    function setError(input, msgId, show) {
+      input.classList.toggle('error', show);
+      input.classList.toggle('success', !show && input.value.trim() !== '');
+      const msg = document.getElementById(msgId);
+      if (msg) msg.classList.toggle('show', show);
+      return !show;
+    }
+
+    function validateEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+    function validatePhone(v) { return v === '' || /^[\d\s\+\-\(\)]{9,}$/.test(v); }
+
+    /* Live feedback */
+    ['nombre','email','telefono','objetivo','mensaje'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('blur', () => validateField(id));
+      el.addEventListener('input', () => { if (el.classList.contains('error')) validateField(id); });
+    });
+
+    function validateField(id) {
+      const el = document.getElementById(id);
+      const v  = el.value.trim();
+      if (id === 'nombre')   return setError(el, 'err-nombre',   v.length < 2);
+      if (id === 'email')    return setError(el, 'err-email',    !validateEmail(v));
+      if (id === 'telefono') return setError(el, 'err-telefono', !validatePhone(v));
+      if (id === 'objetivo') return setError(el, 'err-objetivo', v === '');
+      if (id === 'mensaje')  return setError(el, 'err-mensaje',  v.length < 20);
+      return true;
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+
+      const fields = ['nombre','email','telefono','objetivo','mensaje'];
+      let valid = fields.map(f => validateField(f)).every(Boolean);
+
+      const privacidad = document.getElementById('privacidad');
+      const errPriv    = document.getElementById('err-privacidad');
+      if (!privacidad.checked) {
+        errPriv.classList.add('show');
+        valid = false;
+      } else {
+        errPriv.classList.remove('show');
+      }
+
+      if (!valid) return;
+
+      /* Simulate submission */
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Enviando…';
+      btn.style.opacity = '.7';
+
+      setTimeout(() => {
+        btn.textContent = '✓ Enviado';
+        document.getElementById('form-success').style.display = 'block';
+        form.reset();
+        form.querySelectorAll('.form-input').forEach(i => i.classList.remove('success','error'));
+        form.querySelectorAll('.error-msg').forEach(m => m.classList.remove('show'));
+      }, 1400);
+    });
+
+    /* ── Smooth anchor scroll ── */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  </script>
+
+</body>
+</html>
